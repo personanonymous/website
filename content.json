@@ -83,7 +83,7 @@
       "height": 500,
       "descriptions": [
         {
-          "text": "STRATA is a music label focused on promoting experimental audio-visual events. I oversee the visual identity across all outputs including poster design, album artwork, social media, website design and music videos.",
+          "text": "STRATA is a music label focused on promoting experimental audio-visual events. I oversee the visual identity across all outputs including poster design, album artwork, social media, merchandise, website design and music videos.",
           "url": ""
         },
         {
@@ -96,13 +96,22 @@
           "file": "cd-mockup-2.jpg"
         },
         {
-          "file": "fbti_poster_together_v2.jpg"
+          "file": "fbti_poster_together_v3-2.jpg"
         },
         {
           "file": "event_007_spanners_update_2026.jpg"
         },
         {
+          "file": "fbti_poster_together_v2-2.jpg"
+        },
+        {
+          "file": "ettrick-vinyl-2-2.jpg"
+        },
+        {
           "file": "strata-5-horse-hospital-poster.jpg"
+        },
+        {
+          "file": "umwelt-vinyl-2.jpg"
         },
         {
           "file": "strata-3-rca.jpg"
@@ -113,34 +122,38 @@
       ]
     },
     {
-      "title": "GLOVES TO BOUQUET",
+      "title": "TALES TO SPIN — [ART DIRECTION ▪ ANIMATION ▪ EDIT]",
       "height": 500,
-      "descriptions": [],
+      "descriptions": [
+        {
+          "text": "Music video for experimental artists Gloves to Bouquet.",
+          "url": ""
+        }
+      ],
       "items": [
         {
           "youtube": "AvJs1v066kA"
         },
         {
-          "file": "ettrick-vinyl.jpg"
+          "file": "trippy-eye-1--2.png"
         }
       ]
     },
     {
-      "title": "ONAS UENO",
+      "title": "CARBON EXIT — [ART DIRECTION ▪ ANIMATION ▪ EDIT]",
       "height": 500,
-      "descriptions": [],
+      "descriptions": [
+        {
+          "text": "Music video for electronic artist Onas Ueno.",
+          "url": ""
+        }
+      ],
       "items": [
         {
           "youtube": "hDQnFi4uKiQ"
         },
         {
           "file": "rca-vislab-hi-res_final.jpg"
-        },
-        {
-          "youtube": "FUDJgfkL7rw"
-        },
-        {
-          "file": "umwelt-vinyl.jpg"
         }
       ]
     },
@@ -213,7 +226,7 @@
       ],
       "items": [
         {
-          "file": "cover.jpg"
+          "file": "cover-1-2-2.png"
         },
         {
           "file": "5-highres.jpg"
