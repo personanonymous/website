@@ -19,7 +19,7 @@
         --dots-left: 0px;         /* 0 = the dotted line touches the left edge of the screen */
         --dots-right: 0px;        /* 0 = and the right edge */
         --row-h: 288px;
-        --gap: 20px;
+        --gap: var(--gap-s, 20px);   /* side-to-side gap between images (portal: IMAGE GAP) */
         --m: 23px;
     }
 
@@ -83,10 +83,19 @@
     }
 
     /* one design job: images side by side, left to right */
-    .row {
+    /* all the image rows of one job; --pad = padding above and below (set per section) */
+    .rows {
         display: flex;
+        flex-direction: column;
         gap: var(--gap);
         margin-top: var(--row-gap, 7px);
+        padding: var(--pad, 0px) 0;
+    }
+
+    .row {
+        display: flex;
+        flex: 0 0 auto;
+        gap: var(--gap);
         padding: 0 var(--m);
         overflow-x: auto;
         overflow-y: hidden;
@@ -115,6 +124,36 @@
         max-width: none;
         -webkit-user-drag: none;
     }
+
+    /* video with sound on/off: simple speaker, slashed when muted */
+    .row .vid { position: relative; flex: 0 0 auto; line-height: 0; }
+
+    .mute {
+        position: absolute;
+        left: 6px;
+        bottom: 6px;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--fg);
+        background: none;
+        border: 0;
+        cursor: pointer;
+    }
+
+    .mute svg {
+        width: 22px;
+        height: 22px;
+        filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.5));
+    }
+
+    .mute:hover svg { opacity: 0.7; }
+    .mute .sp { fill: currentColor; }
+    .mute .wv, .mute .sl { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+    .mute .sl-bg { fill: none; stroke: #000; stroke-opacity: 0.55; stroke-width: 4.5; stroke-linecap: round; }
 
     /* youtube: still thumbnail + one simple play button, no player overlays until pressed */
     .row .yt {
@@ -183,7 +222,7 @@
     }
 
     @media (max-width: 700px) {
-        :root { --m: 16px; --gap: 12px; }
+        :root { --m: 16px; --gap: calc(var(--gap-s, 20px) * 0.6); }
         .desc { max-width: none; }             /* phones: wrap right to the screen edge */
         .row img, .row video, .row .yt { height: calc(var(--h) * 0.7); }
         .row .yt img { height: 100%; }
@@ -359,7 +398,8 @@
     /* only show the grab hand when a row actually scrolls sideways */
     const watcher = new ResizeObserver(entries => {
         entries.forEach(en => {
-            const row = en.target.classList.contains('row') ? en.target : en.target.parentElement;
+            const row = en.target.closest('.row');
+            if (!row) return;
             row.classList.toggle('scrollable', row.scrollWidth > row.clientWidth + 1);
         });
     });
@@ -404,6 +444,62 @@
         return box;
     }
 
+    /* ---------- video with a sound button ---------- */
+
+    const ICON_MUTED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="sl-bg" d="M4 3.5l16 17"/><path class="sl" d="M4 3.5l16 17"/></svg>';
+    const ICON_SOUND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="wv" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wv" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+    function videoBox(src) {
+        const box = el('div');
+        box.className = 'vid';
+
+        const v = el('video');
+        v.src = src;
+        v.muted = true;
+        v.loop = true;
+        v.autoplay = true;
+        v.playsInline = true;
+        box.appendChild(v);
+
+        const btn = el('button');
+        btn.className = 'mute';
+        box.appendChild(btn);
+
+        const paint = () => {
+            const label = v.muted ? 'Turn sound on' : 'Turn sound off';
+            btn.innerHTML = v.muted ? ICON_MUTED : ICON_SOUND;
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        };
+        paint();
+        v.addEventListener('volumechange', paint);
+
+        btn.addEventListener('click', () => {
+            v.muted = !v.muted;
+            if (!v.muted) {
+                v.volume = 1;
+                v.play().catch(() => {});
+                // only one video talks at a time
+                document.querySelectorAll('.vid video').forEach(o => { if (o !== v) o.muted = true; });
+            }
+        });
+
+        return box;
+    }
+
+    function mediaNode(it, title) {
+        if (it.youtube) return ytBox(it);
+        if (!it.file) return null;
+        const src = 'assets/' + encodeURIComponent(it.file);
+        if (VIDEO.test(it.file)) return videoBox(src);
+        const img = el('img');
+        img.src = src;
+        img.alt = title || '';
+        img.decoding = 'async';
+        img.draggable = false;
+        return img;
+    }
+
     /* ---------- build the page ---------- */
 
     function render(c) {
@@ -415,6 +511,7 @@
         if (site.dotSize) root.setProperty('--dot-fs', site.dotSize + 'px');
         if (site.rowHeight) root.setProperty('--row-h', site.rowHeight + 'px');
         if (site.descWidth) root.setProperty('--desc-w', site.descWidth + 'px');
+        if (site.imageGap) root.setProperty('--gap-s', site.imageGap + 'px');
         document.getElementById('legal').textContent = site.footer != null ? site.footer : 'All rights reserved © Jonas McIlwain 2026';
         SPACE = +site.spacing || 24;
 
@@ -467,41 +564,30 @@
 
             sec.appendChild(text);
 
-            const row = el('div');
-            row.className = 'row';
-            row.style.setProperty('--h', (s.height || site.rowHeight || 288) + 'px');
+            // the image rows of this job (a job can have several, stacked one under another)
+            const rowsEl = el('div');
+            rowsEl.className = 'rows';
+            rowsEl.style.setProperty('--pad', (s.padding || 0) + 'px');
 
-            (s.items || []).forEach(it => {
-                if (it.youtube) {
-                    const b = ytBox(it);
-                    row.appendChild(b);
-                    watcher.observe(b);
-                    return;
-                }
-                if (!it.file) return;
-                const src = 'assets/' + encodeURIComponent(it.file);
-                let node;
-                if (VIDEO.test(it.file)) {
-                    node = el('video');
-                    node.src = src;
-                    node.muted = true;
-                    node.loop = true;
-                    node.autoplay = true;
-                    node.playsInline = true;
-                } else {
-                    node = el('img');
-                    node.src = src;
-                    node.alt = s.title || '';
-                    node.decoding = 'async';
-                    node.draggable = false;
-                }
-                row.appendChild(node);
-                watcher.observe(node);
+            const rowsData = (s.rows && s.rows.length) ? s.rows : [{ items: s.items || [] }];
+            rowsData.forEach(r => {
+                const row = el('div');
+                row.className = 'row';
+                row.style.setProperty('--h', (s.height || site.rowHeight || 288) + 'px');
+
+                (r.items || []).forEach(it => {
+                    const node = mediaNode(it, s.title);
+                    if (!node) return;
+                    row.appendChild(node);
+                    watcher.observe(node);
+                });
+
+                watcher.observe(row);
+                enableGrab(row);
+                rowsEl.appendChild(row);
             });
 
-            watcher.observe(row);
-            enableGrab(row);
-            sec.appendChild(row);
+            sec.appendChild(rowsEl);
             main.appendChild(sec);
         });
 
