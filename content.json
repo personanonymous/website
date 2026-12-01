@@ -84,29 +84,6 @@
       ]
     },
     {
-      "title": "ALEXANDER MCQUEEN MCQ HYPERLILAC CAMPAIGN — [ART DIRECTION ▪ ANIMATION ▪ SOUND]",
-      "height": 500,
-      "padding": 20,
-      "descriptions": [
-        {
-          "text": "Developed with Pantone Color Institute at their New Jersey headquarters, Hyperlilac is exclusive to MCQ and serves as the label’s signature colour. This campaign draws on the aesthetic principles of urban luxury, with a strong focus on youth appeal.",
-          "url": ""
-        }
-      ],
-      "rows": [
-        {
-          "items": [
-            {
-              "file": "mcq.mp4"
-            },
-            {
-              "file": "mcq-blk-2.jpg"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "title": "STRATA — [ART DIRECTOR]",
       "height": 500,
       "padding": 20,
@@ -234,12 +211,12 @@
       ]
     },
     {
-      "title": "WORMS MAGAZINE — [LOGO DESIGN ▪ ILLUSTRATION]",
+      "title": "ALEXANDER MCQUEEN MCQ HYPERLILAC CAMPAIGN — [ART DIRECTION ▪ ANIMATION ▪ SOUND]",
       "height": 500,
       "padding": 20,
       "descriptions": [
         {
-          "text": "Worms is a biannual literary style magazine celebrating female and non-binary writer culture. Its design ethos draws from early zine culture, encouraging an accessible and refreshing approach to critical reading.",
+          "text": "Developed with Pantone Color Institute at their New Jersey headquarters, Hyperlilac is exclusive to MCQ and serves as the label’s signature colour. This campaign draws on the aesthetic principles of urban luxury, with a strong focus on youth appeal.",
           "url": ""
         }
       ],
@@ -247,22 +224,10 @@
         {
           "items": [
             {
-              "file": "worms-sticker-2-2.png"
+              "file": "mcq.mp4"
             },
             {
-              "file": "worms-1-2.jpg"
-            },
-            {
-              "file": "worms-merch-3-.png"
-            },
-            {
-              "file": "mag1-2.jpg"
-            },
-            {
-              "file": "website.png"
-            },
-            {
-              "file": "worms-3-2.jpg"
+              "file": "mcq-blk-2.jpg"
             }
           ]
         }
@@ -324,6 +289,41 @@
             },
             {
               "file": "two-another-back.jpg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "WORMS MAGAZINE — [LOGO DESIGN ▪ ILLUSTRATION]",
+      "height": 500,
+      "padding": 20,
+      "descriptions": [
+        {
+          "text": "Worms is a biannual literary style magazine celebrating female and non-binary writer culture. Its design ethos draws from early zine culture, encouraging an accessible and refreshing approach to critical reading.",
+          "url": ""
+        }
+      ],
+      "rows": [
+        {
+          "items": [
+            {
+              "file": "worms-sticker-2-2.png"
+            },
+            {
+              "file": "worms-1-2.jpg"
+            },
+            {
+              "file": "worms-merch-3-.png"
+            },
+            {
+              "file": "mag1-2.jpg"
+            },
+            {
+              "file": "website.png"
+            },
+            {
+              "file": "worms-3-2.jpg"
             }
           ]
         }
