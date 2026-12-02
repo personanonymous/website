@@ -190,6 +190,7 @@
         border: 0;
         cursor: pointer;
         mix-blend-mode: difference;       /* stays readable on light and dark thumbnails */
+        z-index: 2;                       /* stays on top of the player once it loads */
     }
 
     .yt .play:hover { opacity: 0.6; }
@@ -449,6 +450,9 @@
 
     /* ---------- youtube ---------- */
 
+    const PLAYERS = [];                                   // every YouTube box, so only one plays at a time
+    const YT_ORIGIN = 'https://www.youtube-nocookie.com';
+
     function ytBox(it) {
         const id = it.youtube;
         const box = el('div');
@@ -470,18 +474,70 @@
         play.textContent = '[PLAY]';
         box.appendChild(play);
 
+        let frame = null, playing = false, heard = false;
+        const me = { pause() { if (frame && playing) command('pauseVideo'); } };
+        PLAYERS.push(me);
+
+        const command = fn => {
+            if (frame && frame.contentWindow) {
+                frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), YT_ORIGIN);
+            }
+        };
+
+        // the label always says what clicking will do next
+        const label = on => {
+            playing = on;
+            play.textContent = on ? '[PAUSE]' : '[PLAY]';
+        };
+
+        // keeps the label right even when the visitor uses YouTube's own controls
+        function onMessage(e) {
+            if (!frame || e.source !== frame.contentWindow) return;
+            let d;
+            try { d = JSON.parse(e.data); } catch (err) { return; }
+            heard = true;
+            const st = d.event === 'onStateChange' ? d.info : (d.info && d.info.playerState);
+            if (st === 1 || st === 3) {                       // playing or buffering
+                if (!playing) PLAYERS.forEach(p => { if (p !== me) p.pause(); });
+                label(true);
+            } else if (st === 2 || st === 0) {                // paused or finished
+                label(false);
+            }
+        }
+
         play.addEventListener('click', () => {
             // YouTube refuses to embed on a page opened from your computer, so preview opens YouTube instead
             if (location.protocol === 'file:') {
                 window.open('https://www.youtube.com/watch?v=' + id + (it.start ? '&t=' + it.start : ''), '_blank');
                 return;
             }
+
+            // already loaded: the label is now a play / pause switch
+            if (frame) {
+                command(playing ? 'pauseVideo' : 'playVideo');
+                label(!playing);
+                return;
+            }
+
             const f = el('iframe');
-            f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1' + (it.start ? '&start=' + it.start : '');
+            f.src = YT_ORIGIN + '/embed/' + id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin) + (it.start ? '&start=' + it.start : '');
             f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
             f.allowFullscreen = true;
             f.title = 'YouTube video';
-            box.replaceChildren(f);
+            frame = f;
+            box.appendChild(f);                               // the thumbnail stays underneath until the player draws
+            label(true);
+
+            window.addEventListener('message', onMessage);
+
+            // ask the player to report back; repeat until it answers
+            let tries = 0;
+            const hello = () => {
+                if (heard || tries++ > 20 || !frame.contentWindow) return;
+                frame.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: id, channel: 'widget' }), YT_ORIGIN);
+                setTimeout(hello, 500);
+            };
+            f.addEventListener('load', hello);
         });
 
         return box;
