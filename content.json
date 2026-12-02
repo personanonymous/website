@@ -9,6 +9,9 @@
     "fontSize": 10,
     "rowHeight": 288,
     "imageGap": 50,
+    "hoverSpeed": 40,
+    "playPosition": "above",
+    "mutePosition": "above",
     "descWidth": 420,
     "footer": "ALL RIGHTS RESERVED © JONAS McILWAIN 2026",
     "dotSize": 8,
@@ -16,9 +19,9 @@
   },
   "sections": [
     {
-      "title": "PROLOGUE+ x PRECIOUS RENEE TUCKER — [LAYOUT DESIGN ▪ 3D DESIGN]",
+      "title": "PROLOGUE+ x PRECIOUS RENEE TUCKER — [LAYOUT DESIGN / 3D DESIGN]",
       "height": 500,
-      "padding": 20,
+      "gap": 50,
       "descriptions": [
         {
           "text": "Prologue+ is a curatorial studio producing live events globally. I was commissioned to create promotional assets for experimental musician Precious Renee Tucker’s debut London performance.",
@@ -46,9 +49,9 @@
       ]
     },
     {
-      "title": "PROLOGUE+ x PRECIOUS RENEE TUCKER x TELFAR — [LAYOUT DESIGN ▪ 3D DESIGN]",
+      "title": "PROLOGUE+ x PRECIOUS RENEE TUCKER x TELFAR — [LAYOUT DESIGN / 3D DESIGN]",
       "height": 500,
-      "padding": 20,
+      "gap": 50,
       "descriptions": [
         {
           "text": "Prologue+ is a curatorial studio producing live events globally. I was commissioned to create promotional assets for experimental musician Precious Renee Tucker’s New York City workshop, Piano Anatomy.\n\nAll event photography courtesy of TELFAR & Prologue+.",
@@ -86,7 +89,7 @@
     {
       "title": "STRATA — [ART DIRECTOR]",
       "height": 500,
-      "padding": 20,
+      "gap": 75,
       "descriptions": [
         {
           "text": "STRATA is a music label focused on promoting experimental audio-visual events. I oversee the visual identity across all outputs including poster design, album artwork, social media, merchandise, website design and music videos.",
@@ -132,9 +135,8 @@
       ]
     },
     {
-      "title": "TALES TO SPIN — [ART DIRECTION ▪ ANIMATION ▪ EDIT]",
+      "title": "TALES TO SPIN — [ART DIRECTION / ANIMATION / EDIT]",
       "height": 500,
-      "padding": 20,
       "descriptions": [
         {
           "text": "Music video for experimental artists Gloves to Bouquet.",
@@ -155,9 +157,8 @@
       ]
     },
     {
-      "title": "CARBON EXIT — [ART DIRECTION ▪ ANIMATION ▪ EDIT]",
+      "title": "CARBON EXIT — [ART DIRECTION / ANIMATION / EDIT]",
       "height": 500,
-      "padding": 20,
       "descriptions": [
         {
           "text": "Music video for electronic artist Onas Ueno.",
@@ -178,9 +179,9 @@
       ]
     },
     {
-      "title": "YASMINA ATTA — [WEBSITE DESIGN ▪ WEBSITE DEVELOPMENT]",
+      "title": "YASMINA ATTA — [WEBSITE DESIGN / WEBSITE DEVELOPMENT]",
       "height": 500,
-      "padding": 20,
+      "gap": 50,
       "descriptions": [
         {
           "text": "Yasmina Atta is a fashion designer based in London. I designed and built their website, focusing on a clean, editorial interface and considered user experience.",
@@ -211,9 +212,8 @@
       ]
     },
     {
-      "title": "ALEXANDER MCQUEEN MCQ HYPERLILAC CAMPAIGN — [ART DIRECTION ▪ ANIMATION ▪ SOUND]",
+      "title": "ALEXANDER MCQUEEN MCQ HYPERLILAC CAMPAIGN — [ART DIRECTION / ANIMATION / SOUND]",
       "height": 500,
-      "padding": 20,
       "descriptions": [
         {
           "text": "Developed with Pantone Color Institute at their New Jersey headquarters, Hyperlilac is exclusive to MCQ and serves as the label’s signature colour. This campaign draws on the aesthetic principles of urban luxury, with a strong focus on youth appeal.",
@@ -236,10 +236,10 @@
     {
       "title": "STALLMANN GALLERY — [LAYOUT DESIGN]",
       "height": 500,
-      "padding": 20,
+      "gap": 150,
       "descriptions": [
         {
-          "text": "Stallmann Gallery is a contemporary art gallery based in Berlin and London representing emerging international artists.",
+          "text": "Stallmann Gallery is a contemporary art gallery based in Berlin and London representing emerging international artists. The publication was commissioned to accompany the exhibition MONO NO AWARE.",
           "url": ""
         }
       ],
@@ -269,9 +269,9 @@
       ]
     },
     {
-      "title": "TWO ANOTHER — [ART DIRECTION ▪ ILLUSTRATION ▪ TYPOGRAPHY]",
+      "title": "TWO ANOTHER — [ART DIRECTION / ILLUSTRATION / TYPOGRAPHY]",
       "height": 500,
-      "padding": 20,
+      "gap": 100,
       "descriptions": [
         {
           "text": "Two Another are Eliot Porter and Angus Campbell, a musical duo originating from Sydney, Australia. Building from their previous playful designs, we developed a crude handmade aesthetic that reflects the duality shaping their music and identity.",
@@ -295,9 +295,9 @@
       ]
     },
     {
-      "title": "WORMS MAGAZINE — [LOGO DESIGN ▪ ILLUSTRATION]",
+      "title": "WORMS MAGAZINE — [LOGO DESIGN / ILLUSTRATION]",
       "height": 500,
-      "padding": 20,
+      "gap": 150,
       "descriptions": [
         {
           "text": "Worms is a biannual literary style magazine celebrating female and non-binary writer culture. Its design ethos draws from early zine culture, encouraging an accessible and refreshing approach to critical reading.",

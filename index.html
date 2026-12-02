@@ -47,6 +47,7 @@
 
     section {
         margin-top: var(--sec-gap, 36px);
+        --gap: var(--gap-s, 20px);   /* a section can override --gap-s (portal: GAP) */
     }
 
     section:first-child {
@@ -125,35 +126,29 @@
         -webkit-user-drag: none;
     }
 
-    /* video with sound on/off: simple speaker, slashed when muted */
-    .row .vid { position: relative; flex: 0 0 auto; line-height: 0; }
+    /* video: MUTE / UNMUTE label, above or below the video, left aligned (portal: MUTE BUTTON) */
+    .row .vid { position: relative; display: block; flex: 0 0 auto; line-height: 0; }
 
     .mute {
         position: absolute;
-        left: 6px;
-        bottom: 6px;
-        width: 40px;
-        height: 40px;
+        left: 0;
         padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        font: inherit;
+        line-height: 12px;
+        white-space: nowrap;
         color: var(--fg);
         background: none;
         border: 0;
         cursor: pointer;
     }
 
-    .mute svg {
-        width: 22px;
-        height: 22px;
-        filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.5));
-    }
+    .mute.below { top: 100%; margin-top: 8px; }
+    .mute.above { bottom: 100%; margin-bottom: 8px; }
+    .mute:hover { background: var(--fg); color: var(--bg); }
 
-    .mute:hover svg { opacity: 0.7; }
-    .mute .sp { fill: currentColor; }
-    .mute .wv, .mute .sl { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-    .mute .sl-bg { fill: none; stroke: #000; stroke-opacity: 0.55; stroke-width: 4.5; stroke-linecap: round; }
+    /* rows that hold a label above / below a video make room for it */
+    .row.lab-above { padding-top: 20px; }
+    .row.lab-below { padding-bottom: 20px; }
 
     /* youtube: still thumbnail + one simple play button, no player overlays until pressed */
     .row .yt {
@@ -162,7 +157,6 @@
         height: var(--h);
         aspect-ratio: 16 / 9;
         background: #0a0a0a;
-        overflow: hidden;
     }
 
     .row .yt img {
@@ -181,32 +175,35 @@
         border: 0;
     }
 
+    /* [PLAY]: centred on the video, or above it, left aligned (portal: PLAY BUTTON) */
     .yt .play {
         position: absolute;
         left: 50%;
         top: 50%;
-        width: 64px;
-        height: 64px;
-        margin: -32px 0 0 -32px;
+        transform: translate(-50%, -50%);
         padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
+        font: inherit;
+        line-height: 12px;
+        white-space: nowrap;
         color: var(--fg);
         background: none;
         border: 0;
         cursor: pointer;
+        mix-blend-mode: difference;       /* stays readable on light and dark thumbnails */
     }
 
-    .yt .play svg {
-        width: 30px;
-        height: 30px;
-        margin-left: 2px;
-        fill: currentColor;
-        filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.45));   /* keeps it readable on pale thumbnails */
+    .yt .play:hover { opacity: 0.6; }
+
+    .yt .play.above {
+        top: auto;
+        bottom: 100%;
+        left: 0;
+        transform: none;
+        margin-bottom: 8px;
+        mix-blend-mode: normal;
     }
 
-    .yt .play:hover svg { opacity: 0.7; }
+    .yt .play.above:hover { opacity: 1; background: var(--fg); color: var(--bg); }
 
     footer { height: 60px; }
 
@@ -222,7 +219,8 @@
     }
 
     @media (max-width: 700px) {
-        :root { --m: 16px; --gap: calc(var(--gap-s, 20px) * 0.6); }
+        :root { --m: 16px; }
+        section { --gap: calc(var(--gap-s, 20px) * 0.6); }
         .desc { max-width: none; }             /* phones: wrap right to the screen edge */
         .row img, .row video, .row .yt { height: calc(var(--h) * 0.7); }
         .row .yt img { height: 100%; }
@@ -238,6 +236,9 @@
 
 <script>
     const VIDEO = /\.(mp4|webm|mov)$/i;
+    let HOVER_SPEED = 40;   // px per second the row drifts left while hovered (portal: HOVER SCROLL SPEED, 0 = off)
+    let PLAY_POS = 'center';   // 'center' = on the video, 'above' = above it (portal: PLAY BUTTON)
+    let MUTE_POS = 'below';    // 'below' or 'above' the video (portal: MUTE BUTTON)
     let SPACE = 24;   // equal gap between image, dots and title (portal: SPACING)
 
     // lets people type instagram.com/x without https://
@@ -339,6 +340,43 @@
     function enableGrab(row) {
         let down = false, drag = false, startX = 0, startLeft = 0;
         let lastX = 0, lastT = 0, vel = 0, token = 0, pid = 0;
+        let hover = false, gliding = false, drifting = false, pauseUntil = 0, pos = 0;
+
+        /*
+            While the mouse is over a row that scrolls, it drifts slowly to the
+            left. It hints that the row can be moved, and stops the moment the
+            visitor grabs it, scrolls it or leaves.
+        */
+        function drift() {
+            if (drifting) return;
+            drifting = true;
+            let prev = performance.now();
+            pos = row.scrollLeft;
+
+            (function tick(now) {
+                if (!hover || !HOVER_SPEED) { drifting = false; return; }
+                const dt = Math.min(now - prev, 50) / 1000;
+                prev = now;
+
+                const max = row.scrollWidth - row.clientWidth;
+                if (down || gliding || now < pauseUntil || max <= 0) {
+                    pos = row.scrollLeft;                       // someone else is in control: follow along
+                } else {
+                    if (Math.abs(row.scrollLeft - pos) > 1.5) pos = row.scrollLeft;
+                    pos = Math.min(max, pos + HOVER_SPEED * dt);
+                    row.scrollLeft = pos;                       // kept as a decimal so slow speeds still move
+                }
+                requestAnimationFrame(tick);
+            })(prev);
+        }
+
+        row.addEventListener('pointerenter', e => {
+            if (e.pointerType !== 'mouse') return;
+            hover = true;
+            drift();
+        });
+        row.addEventListener('pointerleave', () => { hover = false; });
+        row.addEventListener('wheel', () => { pauseUntil = performance.now() + 1500; }, { passive: true });
 
         row.addEventListener('pointerdown', e => {
             if (e.pointerType !== 'mouse' || e.button !== 0) return;   // touch scrolls natively
@@ -380,11 +418,16 @@
             row.addEventListener('click', stop, { capture: true, once: true });
             setTimeout(() => row.removeEventListener('click', stop, true), 60);
 
-            // a little glide after letting go
+            // a little glide after letting go, then the drift waits a moment before resuming
             let v = -vel * 16;
             const mine = ++token;
+            gliding = true;
             (function glide() {
-                if (mine !== token || Math.abs(v) < 0.4) return;
+                if (mine !== token || Math.abs(v) < 0.4) {
+                    gliding = false;
+                    pauseUntil = performance.now() + 1200;
+                    return;
+                }
                 row.scrollLeft += v;
                 v *= 0.94;
                 requestAnimationFrame(glide);
@@ -422,9 +465,9 @@
         box.appendChild(img);
 
         const play = el('button');
-        play.className = 'play';
+        play.className = 'play' + (PLAY_POS === 'above' ? ' above' : '');
         play.setAttribute('aria-label', 'Play video');
-        play.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.5v19L20 12z"/></svg>';
+        play.textContent = '[PLAY]';
         box.appendChild(play);
 
         play.addEventListener('click', () => {
@@ -446,9 +489,6 @@
 
     /* ---------- video with a sound button ---------- */
 
-    const ICON_MUTED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="sl-bg" d="M4 3.5l16 17"/><path class="sl" d="M4 3.5l16 17"/></svg>';
-    const ICON_SOUND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M3 9v6h4l5 4V5L7 9H3z"/><path class="wv" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wv" d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-
     function videoBox(src) {
         const box = el('div');
         box.className = 'vid';
@@ -461,15 +501,14 @@
         v.playsInline = true;
         box.appendChild(v);
 
+        // the word shows what clicking will do: UNMUTE while silent, MUTE while playing sound
         const btn = el('button');
-        btn.className = 'mute';
+        btn.className = 'mute ' + (MUTE_POS === 'above' ? 'above' : 'below');
         box.appendChild(btn);
 
         const paint = () => {
-            const label = v.muted ? 'Turn sound on' : 'Turn sound off';
-            btn.innerHTML = v.muted ? ICON_MUTED : ICON_SOUND;
-            btn.setAttribute('aria-label', label);
-            btn.title = label;
+            btn.textContent = v.muted ? '[UNMUTE]' : '[MUTE]';
+            btn.title = v.muted ? 'Turn sound on' : 'Turn sound off';
         };
         paint();
         v.addEventListener('volumechange', paint);
@@ -514,6 +553,9 @@
         if (site.imageGap) root.setProperty('--gap-s', site.imageGap + 'px');
         document.getElementById('legal').textContent = site.footer != null ? site.footer : 'All rights reserved © Jonas McIlwain 2026';
         SPACE = +site.spacing || 24;
+        if (site.hoverSpeed != null) HOVER_SPEED = +site.hoverSpeed || 0;
+        PLAY_POS = site.playPosition === 'above' ? 'above' : 'center';
+        MUTE_POS = site.mutePosition === 'above' ? 'above' : 'below';
 
         // header lines (anything with an email in it becomes a link)
         const header = document.getElementById('header');
@@ -534,6 +576,7 @@
         const main = document.getElementById('sections');
         (c.sections || []).forEach(s => {
             const sec = el('section');
+            if (s.gap) sec.style.setProperty('--gap-s', s.gap + 'px');
 
             const dots = el('div');
             dots.className = 'dots';
@@ -578,6 +621,8 @@
                 (r.items || []).forEach(it => {
                     const node = mediaNode(it, s.title);
                     if (!node) return;
+                    if (node.classList.contains('vid')) row.classList.add(MUTE_POS === 'above' ? 'lab-above' : 'lab-below');
+                    if (node.classList.contains('yt') && PLAY_POS === 'above') row.classList.add('lab-above');
                     row.appendChild(node);
                     watcher.observe(node);
                 });
